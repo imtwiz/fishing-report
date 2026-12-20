@@ -112,6 +112,7 @@ dl.kv dt{color:var(--mut);font-size:12px;font-weight:600;text-transform:uppercas
 dl.kv dd{margin:0}
 .coord{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
 .mini{height:26px;padding:0 8px;font-size:12px;border:1px solid var(--line);background:var(--panel);border-radius:6px;cursor:pointer;margin-left:6px;vertical-align:1px}
+.rg{display:grid;grid-template-columns:62px minmax(0,1fr);gap:2px 8px;margin-bottom:8px}.rg b{grid-column:1/-1;font-size:13px}.rk{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);padding-top:2px}
 .why{font-size:13.5px;color:var(--mut);margin:10px 0 0}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px 0 4px;border:1px solid var(--line);border-radius:999px;background:var(--panel);cursor:pointer;font-size:13px}
@@ -708,6 +709,9 @@ function chart(){
 }
 $("moon").textContent=MOON.phase+". "+MOON.note+" Shaded bands are night. Solunar times are approximate; after a cold front the bite usually shifts toward the warmest part of the day.";
 
+// line, leader, hook and weight for each fish at this spot (spot can override with s.rig={fishKey:{Line,Leader,Hook,Weight}})
+const RIGK=["Line","Leader","Hook","Weight"];
+const rigHTML=s=>{const rows=s.f.filter(f=>FISH[f].open!==false||s.f.length==1).map(f=>{const tk={...FISH[f].tk,...((s.rig||{})[f]||{})};const parts=RIGK.filter(k=>tk[k]&&tk[k]!="—"&&tk[k]!="None").map(k=>`<span class="rk">${k}</span><span>${esc(tk[k])}</span>`);return parts.length?`<div class="rg">${s.f.length>1?`<b>${esc(FISH[f].name)}</b>`:""}${parts.join("")}</div>`:""}).join("");return rows?`<dt>Rig</dt><dd>${rows}</dd>`:""};
 // ramp block
 const rampHTML=s=>{const r=R[s.r];if(!r)return"";const d=mi(s,r);return `<dt>Nearest ramp</dt><dd><b>${esc(r.n)}</b>${r.note?` <span class="mut">· ${esc(r.note)}</span>`:""}<br><span class="coord">${garmin(r)}</span><button class="mini cp" type="button" data-c="${garmin(r)}">Copy</button> · ${d<0.2?"at the spot":d.toFixed(d<10?1:0)+" mi away"} · <a href="https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lon}" target="_blank" rel="noopener">Directions</a></dd>`};
 // counties
@@ -719,7 +723,7 @@ $("areas").innerHTML=AREAS.map(a=>{const c=CND[a.k]||{};const top=by[a.k].filter
 <div class="map" id="m-${a.k}" role="region" aria-label="Map of ${esc(a.name)}"></div>
 <div class="ctools"><button class="tbtn" type="button" data-gpx="${a.k}">${AC_ICON}Send to ActiveCaptain</button><span><span class="dot d3"></span> fishing spot &nbsp; <span class="dot" style="background:#2b8a3e;border-radius:2px"></span> boat ramp</span></div>
 <div class="spots">${by[a.k].map(s=>`<details class="spot" id="${s.id}" data-f="${s.f.join(" ")}"><summary><span class="no n${s.p}">${s.no}</span><div><div class="nm">${esc(s.n)}</div><div class="wh">${OD[s.p]} · ${esc(firstWin(s.w))}</div></div><span class="thumbs">${s.f.slice(0,3).map(f=>`<button class="fb" type="button" data-fish="${f}" title="${esc(FISH[f].name)}">${pic(f)}</button>`).join("")}</span>${CHEV}</summary>
-<div class="sbody"><dl class="kv"><dt>When</dt><dd>${esc(win(s.w))}</dd><dt>Depth</dt><dd>${esc(s.d)}</dd><dt>Bait</dt><dd>${esc(s.bait)}</dd><dt>Garmin</dt><dd><span class="coord">${garmin(s)}</span><button class="mini cp" type="button" data-c="${garmin(s)}">Copy</button> · <a href="https://www.google.com/maps?q=${s.lat},${s.lon}" target="_blank" rel="noopener">Map</a></dd>${rampHTML(s)}</dl>
+<div class="sbody"><dl class="kv"><dt>When</dt><dd>${esc(win(s.w))}</dd><dt>Depth</dt><dd>${esc(s.d)}</dd><dt>Bait</dt><dd>${esc(s.bait)}</dd>${rigHTML(s)}<dt>Garmin</dt><dd><span class="coord">${garmin(s)}</span><button class="mini cp" type="button" data-c="${garmin(s)}">Copy</button> · <a href="https://www.google.com/maps?q=${s.lat},${s.lon}" target="_blank" rel="noopener">Map</a></dd>${rampHTML(s)}</dl>
 <p class="why">${esc(s.why)}</p>
 <div class="chips">${s.f.map(f=>`<button class="chip${FISH[f].open===false?" closed":""}" type="button" data-fish="${f}">${pic(f)}${esc(FISH[f].name)}${FISH[f].open===false?" · closed":""}</button>`).join("")}</div></div></details>`).join("")}</div></div></details>`}).join("");
 
