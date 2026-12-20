@@ -856,7 +856,23 @@ function apply(){
  document.querySelectorAll('details.spot').forEach(d=>d.classList.toggle('hide',!ids.has(d.id)));
  document.querySelectorAll('details.cty').forEach(d=>{const has=!!d.querySelector('details.spot:not(.hide)');d.classList.toggle('hide',!has);if((sel||area)&&has&&!d.open)d.open=true});
  const parts=[];if(sel)parts.push(esc(FISH[sel].name));if(area)parts.push(esc(short(AREAS.find(a=>a.k==area))));
- $("filt").innerHTML=parts.length?`Showing ${parts.join(" in ")} only. <button type="button" id="clr">Clear filter</button>`:"Tap a fish to filter. Tap a photo for tackle and rules.<li>${esc(x)}</li>`).join("");
+ $("filt").innerHTML=parts.length?`Showing ${parts.join(" in ")} only. <button type="button" id="clr">Clear filter</button>`:"Tap a fish to filter. Tap a photo for tackle and rules.";
+ if($("clr"))$("clr").onclick=()=>{sel=null;area="";apply()};
+ chart();Object.keys(maps).forEach(pins);
+}
+$("species").addEventListener('click',e=>{const b=e.target.closest('.sp');if(!b)return;sel=sel==b.dataset.f?null:b.dataset.f;apply()});
+$("fsel").onchange=e=>{sel=e.target.value||null;apply()};
+$("cty").onchange=e=>{area=e.target.value;apply();if(area){const d=$(area);d.open=true;d.scrollIntoView({behavior:"smooth"})}};
+$("allsp").onchange=e=>{showAll=e.target.checked;chart()};
+function go(id){const d=$(id);if(!d)return;const c=d.closest('details.cty');c.open=true;d.open=true;setTimeout(()=>d.scrollIntoView({behavior:"smooth",block:"center"}),60)}
+document.addEventListener('click',e=>{
+ const fb=e.target.closest('[data-fish]');if(fb){e.preventDefault();e.stopPropagation();fishDialog(fb.dataset.fish);return}
+ const g=e.target.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go);return}
+ const gb=e.target.closest('[data-gpx]');if(gb){e.preventDefault();sendGarmin(gb.dataset.gpx,gb);return}
+ const b=e.target.closest('.cp');if(b){e.preventDefault();try{navigator.clipboard.writeText(b.dataset.c).then(()=>{b.textContent="Copied"},()=>{b.textContent="Copy failed"})}catch(x){b.textContent="Copy failed"}}
+},true);
+apply();
+$("permits").innerHTML=PERMITS.map(x=>`<li>${esc(x)}</li>`).join("");
 $("rules").innerHTML=RULES.map(x=>`<li>${esc(x)}</li>`).join("");
 $("src").innerHTML=SOURCES.map(([t,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("");
 $("credits").innerHTML=Object.entries(P).map(([k,p])=>`<li>${esc(FISH[k]?.name||k)}: ${esc(p.by)}, ${esc(p.lic)}${p.page?` · <a href="${esc(p.page)}" target="_blank" rel="noopener">source</a>`:""}</li>`).join("")||"<li>None</li>";
