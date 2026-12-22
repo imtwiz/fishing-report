@@ -157,6 +157,7 @@ footer{padding:20px 0 40px;font-size:12.5px;color:var(--mut)}
 .wx{margin:0 0 10px}.wxh{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6b7280;margin:0 0 4px}.wxr{display:flex;gap:8px;align-items:baseline;padding:3px 0;font-size:14px;border-bottom:1px solid #f1f3f5}.wxt{flex:0 0 152px;color:#495057;font-variant-numeric:tabular-nums;font-size:13px}.wxi{flex:0 0 20px}
 #plain{white-space:pre-line}
 .ftabs{display:flex;gap:6px;flex-wrap:wrap}.ftab{display:flex;align-items:center;gap:6px;border:1px solid #dee2e6;background:transparent;border-radius:999px;padding:3px 10px 3px 3px;font:inherit;font-size:13px;cursor:pointer;color:inherit}.ftab .ph{width:34px;height:22px;border-radius:999px;overflow:hidden;display:inline-block}.ftab .ph img{width:100%;height:100%;object-fit:cover}.ftab[aria-selected=true]{background:var(--pri);color:#fff;border-color:var(--pri)}.fmap{height:300px;margin:0 16px 10px;border-radius:10px}.rank{list-style:none;margin:0;padding:0 16px}.rank li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #f1f3f5}.rk{flex:0 0 26px;height:26px;border-radius:50%;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:13px}.rkb{flex:1;display:flex;flex-direction:column;gap:1px;font-size:14px}.rkb .mut{font-size:12.5px}.rka{display:flex;flex-direction:column;gap:4px;align-items:flex-end;font-size:13px}
+.subs{list-style:none;margin:0;padding:0}.subs li{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid rgba(128,128,128,.18)}.subs li:last-child{border:0}.subs .sn{flex:0 0 auto;font-size:12px;font-weight:700;background:var(--pri);color:#fff;border-radius:6px;padding:1px 6px;height:18px;line-height:18px}.subs b{font-size:14px}.subs .sf{display:flex;gap:6px;align-items:center;margin:3px 0;font-size:12.5px}.subs .sf .ph{width:30px;height:18px;border-radius:9px;overflow:hidden;display:inline-block}.subs .sf .ph img{width:100%;height:100%;object-fit:cover}.spin{background:#fff;color:#12344d;border:2px solid #12344d;border-radius:8px;font:700 10px/12px system-ui;text-align:center;padding:0 2px;white-space:nowrap}
 </style></head><body>
 <header><div class="wrap">
 <div class="eyebrow">Central Florida Fishing Report</div>
@@ -814,6 +815,20 @@ const RIGK=["Line","Leader","Hook","Weight"];
 const rigHTML=s=>{const rows=s.f.filter(f=>FISH[f].open!==false||s.f.length==1).map(f=>{const tk={...FISH[f].tk,...((s.rig||{})[f]||{})};const parts=RIGK.filter(k=>tk[k]&&tk[k]!="—"&&tk[k]!="None").map(k=>`<span class="rk">${k}</span><span>${esc(tk[k])}</span>`);const rr=typeof rigsOf=="function"?rigsOf(f):[];const rb=rr.length?`<button class="mini" type="button" data-fish="${f}">See ${esc(RIGNAME[rr[0]].toLowerCase())}${rr.length>1?` + ${rr.length-1} more`:""}</button>`:"";return parts.length?`<div class="rg"><b>${s.f.length>1?esc(FISH[f].name):""}${rb}</b>${parts.join("")}</div>`:""}).join("");return rows?`<dt>Rig</dt><dd>${rows}</dd>`:""};
 // researched spots (wrecks, reefs, bait, etc.) from research/all.json
 const RS=typeof RESEARCH!="undefined"?RESEARCH:[];
+// ---- extra numbered points on each freshwater lake (Alan, Dec 21)
+const FWF=new Set(["bass","crappie","bluegill","bowfin"]);
+const kmd=(a,b)=>Math.hypot((b.lat-a.lat)*111,(b.lon-a.lon)*111*Math.cos(a.lat*Math.PI/180));
+const FWS=SPOTS.filter(s=>s.a!="gulf"&&s.a!="atlantic"&&s.f.some(f=>FWF.has(f)));
+(()=>{const cand=[];
+ RS.filter(x=>x.kind=="fresh"&&!/fish attractors|Fishbrain/i.test(x.n)).forEach(x=>cand.push({n:x.n,lat:x.lat,lon:x.lon,f:(x.f||[]).filter(f=>FWF.has(f)),ap:!!x.approx,d:x.depth||"",why:x.why||"",src:"r"}));
+ if(typeof PRIV!="undefined"&&PRIV.attractors)PRIV.attractors.pts.forEach(([la,lo,nm,ds])=>cand.push({n:nm.replace(/ fish attractor (\d+)$/i," brush pile $1"),lat:la,lon:lo,f:["crappie","bass"],ap:false,d:"",why:"FWC fish attractor (sunken brush)",src:"a"}));
+ cand.forEach(c=>{let best=null,bd=6;FWS.forEach(s=>{const d=kmd(s,c);if(d<bd){bd=d;best=s}});if(best&&bd>0.15)(best.sub=best.sub||[]).push(c)});
+ FWS.forEach(s=>{const own=s.f.filter(f=>FWF.has(f));(s.sub||[]).forEach(c=>{c.f=c.f.filter(f=>own.includes(f));if(!c.f.length)c.f=own});
+  s.sub=(s.sub||[]).sort((a,b)=>(a.src=="a")-(b.src=="a")||a.ap-b.ap||kmd(s,a)-kmd(s,b)).slice(0,7)})})();
+const fnm=f=>FISH[f].name.split(" (")[0];
+const gm=(la,lo)=>`https://www.google.com/maps/search/?api=1&query=${la.toFixed(5)},${lo.toFixed(5)}`;
+function subHTML(s){const own=s.f.filter(f=>FWF.has(f)),all=[{n:s.n,lat:s.lat,lon:s.lon,f:own,ap:false,why:"Main spot"}].concat(s.sub);
+ return `<ol class="subs">${all.map((c,i)=>{const lab=`${c.f.map(fnm).join(", ")} · ${c.n}`;return `<li><span class="sn">${s.no}.${i+1}</span><div><b>${esc(c.n)}</b>${c.ap?' <span class="mut">(approx.)</span>':""}<span class="sf">${c.f.map(f=>pic(f)+"<span>"+esc(fnm(f))+"</span>").join("")}</span><span class="coord">${garmin(c)}</span> <button class="mini cp" type="button" data-c="${esc(lab+": "+c.lat.toFixed(5)+", "+c.lon.toFixed(5)+" ("+garmin(c)+")")}">Copy</button> · <a href="${gm(c.lat,c.lon)}" target="_blank" rel="noopener">Google Maps</a></div></li>`}).join("")}</ol>`}
 const OFFK=new Set(["wreck","reef","ledge","pelagic","closed"]);
 const resArea=x=>OFFK.has(x.kind)&&x.lon<-82.86?"gulf":OFFK.has(x.kind)&&x.lon>-80.42?"atlantic":x.a;
 const RGRP=[["Wrecks, reefs and ledges",["wreck","reef","ledge"],"#0b7285","■"],["Live-bait spots",["bait"],"#2f9e44","●"],["Pelagic areas (mahi, kings, sails)",["pelagic"],"#1971c2","◆"],["More researched spots",["inshore","fresh","shrimp"],"#868e96","●"],["Closed areas",["closed"],"#c92a2a","⚠"]];
@@ -829,7 +844,7 @@ $("areas").innerHTML=AREAS.map(a=>{const c=CND[a.k]||{};const top=by[a.k].filter
 <div class="map" id="m-${a.k}" role="region" aria-label="Map of ${esc(a.name)}"></div>
 <div class="ctools"><button class="tbtn" type="button" data-gpx="${a.k}">${AC_ICON}Send to ActiveCaptain</button><span><span class="dot d3"></span> fishing spot &nbsp; <span class="dot" style="background:#2b8a3e;border-radius:2px"></span> boat ramp</span></div>
 <div class="spots">${by[a.k].map(s=>`<details class="spot" id="${s.id}" data-f="${s.f.join(" ")}"><summary><span class="no n${s.p}">${s.no}</span><div><div class="nm">${esc(s.n)}</div><div class="wh">${OD[s.p]} · ${esc(firstWin(s.w))}</div></div><span class="thumbs">${s.f.slice(0,3).map(f=>`<button class="fb" type="button" data-fish="${f}" title="${esc(FISH[f].name)}">${pic(f)}</button>`).join("")}</span>${CHEV}</summary>
-<div class="sbody"><dl class="kv"><dt>When</dt><dd>${esc(win(s.w))}</dd><dt>Depth</dt><dd>${esc(s.d)}</dd><dt>Bait</dt><dd>${esc(s.bait)}</dd>${rigHTML(s)}<dt>Garmin</dt><dd><span class="coord">${garmin(s)}</span><button class="mini cp" type="button" data-c="${garmin(s)}">Copy</button> · <a href="https://www.google.com/maps?q=${s.lat},${s.lon}" target="_blank" rel="noopener">Map</a></dd>${rampHTML(s)}</dl>
+<div class="sbody"><dl class="kv"><dt>When</dt><dd>${esc(win(s.w))}</dd><dt>Depth</dt><dd>${esc(s.d)}</dd><dt>Bait</dt><dd>${esc(s.bait)}</dd>${rigHTML(s)}${s.sub?`<dt>Spots</dt><dd>${subHTML(s)}</dd>`:`<dt>Garmin</dt><dd><span class="coord">${garmin(s)}</span><button class="mini cp" type="button" data-c="${esc(s.f.map(fnm).join(", ")+" · "+s.n+": "+s.lat.toFixed(5)+", "+s.lon.toFixed(5)+" ("+garmin(s)+")")}">Copy</button> · <a href="${gm(s.lat,s.lon)}" target="_blank" rel="noopener">Google Maps</a></dd>`}${rampHTML(s)}</dl>
 <p class="why">${esc(s.why)}</p>
 <div class="chips">${s.f.map(f=>`<button class="chip${FISH[f].open===false?" closed":""}" type="button" data-fish="${f}">${pic(f)}${esc(FISH[f].name)}${FISH[f].open===false?" · closed":""}</button>`).join("")}</div></div></details>`).join("")}</div></div></details>`}).join("");
 
@@ -856,7 +871,8 @@ function initMap(k){if(maps[k])return;const a=AREAS.find(x=>x.k==k);
  maps[k]={m,g:L.layerGroup().addTo(m)};m.fitBounds(a.bb);pins(k)}
 function pins(k){const M=maps[k];if(!M)return;M.g.clearLayers();const rs=new Set();
  by[k].slice().reverse().forEach(s=>{if(!match(s))return;if(R[s.r])rs.add(s.r);
- L.marker([s.lat,s.lon],{icon:L.divIcon({className:'',html:`<div class="pin" style="background:${COL[s.p]}">${s.no}</div>`,iconSize:[24,24],iconAnchor:[12,12]})}).bindPopup(`<b>${s.no}. ${esc(s.n)}</b><br>${esc(s.f.map(f=>FISH[f].name).join(", "))}<br>${OD[s.p]} · ${esc(firstWin(s.w))}<br><span class="coord">${garmin(s)}</span><br><a href="#${s.id}" data-go="${s.id}">Details</a>`).addTo(M.g)});
+ (s.sub||[]).forEach((c,j)=>(c.mk=L.marker([c.lat,c.lon],{zIndexOffset:-50,icon:L.divIcon({className:'',html:`<div class="spin">${s.dn||s.no}.${j+2}</div>`,iconSize:[30,16],iconAnchor:[15,8]})}).bindPopup(`<b>${esc(c.n)}</b>${c.ap?" (approx.)":""}<br>${esc(c.f.map(fnm).join(", "))}<br>${esc(c.why)}<br><span class="coord">${garmin(c)}</span><br><a href="${gm(c.lat,c.lon)}" target="_blank" rel="noopener">Google Maps</a>`).addTo(M.g)));
+ s.mk=L.marker([s.lat,s.lon],{icon:L.divIcon({className:'',html:`<div class="pin" style="background:${COL[s.p]}">${s.dn||s.no}</div>`,iconSize:[24,24],iconAnchor:[12,12]})}).bindPopup(`<b>${s.no}. ${esc(s.n)}</b><br>${esc(s.f.map(f=>FISH[f].name).join(", "))}<br>${OD[s.p]} · ${esc(firstWin(s.w))}<br><span class="coord">${garmin(s)}</span><br><a href="#${s.id}" data-go="${s.id}">Details</a>`).addTo(M.g)});
  rs.forEach(id=>{const r=R[id];L.marker([r.lat,r.lon],{zIndexOffset:-100,icon:L.divIcon({className:'',html:'<div class="rpin">R</div>',iconSize:[20,20],iconAnchor:[10,10]})}).bindPopup(`<b>Ramp: ${esc(r.n)}</b>${r.note?"<br>"+esc(r.note):""}<br><span class="coord">${garmin(r)}</span>`).addTo(M.g)})}
 document.querySelectorAll('details.cty').forEach(d=>d.addEventListener('toggle',()=>{if(d.open){initMap(d.dataset.a);setTimeout(()=>maps[d.dataset.a].m.invalidateSize(),50)}}));
 
@@ -865,6 +881,7 @@ function apply(){
  document.querySelectorAll('.sp').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f==sel));
  $("fsel").value=sel||"";$("cty").value=area;
  const ids=new Set(SPOTS.filter(match).map(s=>s.id));
+ AREAS.forEach(a=>{let n=0;by[a.k].forEach(s=>{s.dn=ids.has(s.id)?++n:s.no;const e=document.querySelector(`#${CSS.escape(s.id)} > summary .no`);if(e)e.textContent=s.dn;document.querySelectorAll(`#${CSS.escape(s.id)} .subs .sn`).forEach((x,i)=>x.textContent=s.dn+"."+(i+1));(s.sub||[]).forEach((c,j)=>{if(c.mk)c.mk.setIcon(L.divIcon({className:'',html:`<div class="spin">${s.dn}.${j+2}</div>`,iconSize:[30,16],iconAnchor:[15,8]}))});if(s.mk)s.mk.setIcon(L.divIcon({className:'',html:`<div class="pin" style="background:${COL[s.p]}">${s.dn}</div>`,iconSize:[24,24],iconAnchor:[12,12]}))})});
  document.querySelectorAll('details.spot').forEach(d=>d.classList.toggle('hide',!ids.has(d.id)));
  document.querySelectorAll('details.cty').forEach(d=>{const has=!!d.querySelector('details.spot:not(.hide)');d.classList.toggle('hide',!has);if((sel||area)&&has&&!d.open)d.open=true});
  const parts=[];if(sel)parts.push(esc(FISH[sel].name));if(area)parts.push(esc(short(AREAS.find(a=>a.k==area))));
