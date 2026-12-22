@@ -819,16 +819,18 @@ const RS=(typeof RESEARCH!="undefined"?RESEARCH:[]).filter(x=>!/^(Crews Lake Wil
 const FWF=new Set(["bass","crappie","bluegill","bowfin"]);
 const kmd=(a,b)=>Math.hypot((b.lat-a.lat)*111,(b.lon-a.lon)*111*Math.cos(a.lat*Math.PI/180));
 const FWS=SPOTS.filter(s=>s.a!="gulf"&&s.a!="atlantic"&&s.f.some(f=>FWF.has(f)));
+const srcTag=x=>{const t=[].concat(x.src||[]).join(" ")+" "+x.n+" "+(x.why||"");return /myfwc|FWC/.test(t)?"FWC":/fishbrain/i.test(t)?"Fishbrain":/reddit|forum|report|captain|charter/i.test(t)?"Angler reports":""};
+const evid=x=>{const t=[].concat(x.src||[]).join(" ")+" "+x.n+" "+(x.why||"");let e=0;if(/myfwc|FWC/.test(t))e+=3;if(/fishbrain/i.test(t))e+=3;const m=t.match(/([\d,]+) catches/i);if(m)e+=Math.min(4,Math.log10(+m[1].replace(/,/g,"")+1));if(!x.approx)e+=2;if(x.depth)e+=1;if([].concat(x.src||[]).length>1)e+=1;return e};
 (()=>{const cand=[];
- RS.filter(x=>x.kind=="fresh"&&!/fish attractors|Fishbrain/i.test(x.n)).forEach(x=>cand.push({n:x.n,lat:x.lat,lon:x.lon,f:(x.f||[]).filter(f=>FWF.has(f)),ap:!!x.approx,d:x.depth||"",why:x.why||"",src:"r"}));
- if(typeof PRIV!="undefined"&&PRIV.attractors)PRIV.attractors.pts.forEach(([la,lo,nm,ds])=>cand.push({n:nm.replace(/ fish attractor (\d+)$/i," brush pile $1"),lat:la,lon:lo,f:["crappie","bass"],ap:false,d:"",why:"FWC fish attractor (sunken brush)",src:"a"}));
+ RS.filter(x=>x.kind=="fresh"&&!/fish attractors|Fishbrain/i.test(x.n)).forEach(x=>cand.push({n:x.n,lat:x.lat,lon:x.lon,f:(x.f||[]).filter(f=>FWF.has(f)),ap:!!x.approx,d:x.depth||"",why:x.why||"",src:"r",ev:evid(x),srcT:srcTag(x)}));
+ if(typeof PRIV!="undefined"&&PRIV.attractors)PRIV.attractors.pts.forEach(([la,lo,nm,ds])=>cand.push({n:nm.replace(/ fish attractor (\d+)$/i," brush pile $1"),lat:la,lon:lo,f:["crappie","bass"],ap:false,d:"",why:"FWC fish attractor (sunken brush)",src:"a",d:"Brush pile",ev:5,tag:"FWC"}));
  cand.forEach(c=>{let best=null,bd=6;FWS.forEach(s=>{const d=kmd(s,c);if(d<bd){bd=d;best=s}});if(best&&bd>0.15)(best.sub=best.sub||[]).push(c)});
  FWS.forEach(s=>{const own=s.f.filter(f=>FWF.has(f));(s.sub||[]).forEach(c=>{c.f=c.f.filter(f=>own.includes(f));if(!c.f.length)c.f=own});
-  s.sub=(s.sub||[]).sort((a,b)=>(a.src=="a")-(b.src=="a")||a.ap-b.ap||kmd(s,a)-kmd(s,b)).slice(0,7)})})();
+  s.sub=(s.sub||[]).sort((a,b)=>b.ev-a.ev||kmd(s,a)-kmd(s,b)).slice(0,7)})})();
 const fnm=f=>FISH[f].name.split(" (")[0];
 const gm=(la,lo)=>`https://www.google.com/maps/search/?api=1&query=${la.toFixed(5)},${lo.toFixed(5)}`;
-function subHTML(s){const own=s.f.filter(f=>FWF.has(f)),all=[{n:s.n,lat:s.lat,lon:s.lon,f:own,ap:false,why:"Main spot"}].concat(s.sub);
- return `<ol class="subs">${all.map((c,i)=>{const lab=`${c.f.map(fnm).join(", ")} · ${c.n}`;return `<li><span class="sn">${s.no}.${i+1}</span><div><b>${esc(c.n)}</b>${c.ap?' <span class="mut">(approx.)</span>':""}<span class="sf">${c.f.map(f=>pic(f)+"<span>"+esc(fnm(f))+"</span>").join("")}</span><span class="coord">${garmin(c)}</span> <button class="mini cp" type="button" data-c="${esc(lab+": "+c.lat.toFixed(5)+", "+c.lon.toFixed(5)+" ("+garmin(c)+")")}">Copy</button> · <a href="${gm(c.lat,c.lon)}" target="_blank" rel="noopener">Google Maps</a></div></li>`}).join("")}</ol>`}
+function subHTML(s){const own=s.f.filter(f=>FWF.has(f)),all=[{n:s.n,lat:s.lat,lon:s.lon,f:own,ap:false,why:"Main spot",d:s.d}].concat(s.sub);
+ return `<ol class="subs">${all.map((c,i)=>{const lab=`${c.f.map(fnm).join(", ")} · ${c.n}`;return `<li><span class="sn">${s.no}.${i+1}</span><div><b>${esc(c.n)}</b>${c.ap?' <span class="mut">(approx.)</span>':""}<span class="sf">${c.f.map(f=>pic(f)+"<span>"+esc(fnm(f))+"</span>").join("")}</span>${c.d||c.tag||c.srcT?`<span class="mut" style="display:block;font-size:12.5px">${[c.d,c.srcT||c.tag].filter(Boolean).map(esc).join(" · ")}</span>`:""}<span class="coord">${garmin(c)}</span> <button class="mini cp" type="button" data-c="${esc(lab+": "+c.lat.toFixed(5)+", "+c.lon.toFixed(5)+" ("+garmin(c)+")")}">Copy</button> · <a href="${gm(c.lat,c.lon)}" target="_blank" rel="noopener">Google Maps</a></div></li>`}).join("")}</ol>`}
 const OFFK=new Set(["wreck","reef","ledge","pelagic","closed"]);
 const resArea=x=>OFFK.has(x.kind)&&x.lon<-82.86?"gulf":OFFK.has(x.kind)&&x.lon>-80.42?"atlantic":x.a;
 const RGRP=[["Wrecks, reefs and ledges",["wreck","reef","ledge"],"#0b7285","■"],["Live-bait spots",["bait"],"#2f9e44","●"],["Pelagic areas (mahi, kings, sails)",["pelagic"],"#1971c2","◆"],["More researched spots",["inshore","fresh","shrimp"],"#868e96","●"],["Closed areas",["closed"],"#c92a2a","⚠"]];
