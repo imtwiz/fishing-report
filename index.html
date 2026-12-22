@@ -189,7 +189,7 @@ footer{padding:20px 0 40px;font-size:12.5px;color:var(--mut)}
 <p class="note" style="margin:0 16px 8px">1 is the hottest spot for the next <span class="hrs">72</span> hours. Gray numbers are known spots with no fresh report.</p>
 <div class="fmap" id="fmap"></div>
 <ol class="rank" id="frank"></ol>
-<div style="padding:0 16px 16px"><button class="tbtn" type="button" id="fgpx" data-gpx="rank:bass">Send these to ActiveCaptain</button></div>
+<div style="padding:0 16px 16px"><button class="tbtn" type="button" id="fgpx" data-gpx="rank:bass">Send these to ActiveCaptain</button> <button class="tbtn" type="button" id="fkml">Google My Maps file (all species)</button><p class="note" style="margin:8px 0 0">Google Maps links open one pin at a time. For every spot with its fish and number on a Google map, import the file at mymaps.google.com, then open it in the Google Maps app under Saved, Maps.</p></div>
 </section>
 
 <div class="sec">By county</div>
@@ -919,13 +919,15 @@ let fsel=FRESHF[0],fmap=null,fgrp=null;
 function freshTabs(){$("ftabs").innerHTML=FRESHF.map(f=>`<button type="button" role="tab" class="ftab" aria-selected="${f==fsel}" data-ff="${f}">${pic(f)}<span>${esc(FISH[f].name.split(" (")[0])}</span></button>`).join("")}
 function freshRender(){
  freshTabs();const L2=rankFor(fsel);$("fgpx").dataset.gpx="rank:"+fsel;
- $("frank").innerHTML=L2.map((x,i)=>`<li><span class="rk" style="background:${x.p!=null?COL[x.p]:"#868e96"}">${i+1}</span><div class="rkb"><b>${esc(x.n)}</b><span class="mut">${esc(short(AREAS.find(a=>a.k==x.a)||{name:x.a}))} · ${x.s?OD[x.p]+" · "+esc(firstWin(x.s.w)):"Known spot"}</span><span>${esc(first(x.why||""))}</span><span class="mut">${esc(x.bait||"")}</span></div><div class="rka"><button class="mini cp" type="button" data-c="${garmin(x)}">Copy</button>${x.s?`<a href="#${x.s.id}" data-go="${x.s.id}">Details</a>`:""}</div></li>`).join("");
+ $("frank").innerHTML=L2.map((x,i)=>`<li><span class="rk" style="background:${x.p!=null?COL[x.p]:"#868e96"}">${i+1}</span><div class="rkb"><b>${esc(x.n)}</b><span class="mut">${esc(short(AREAS.find(a=>a.k==x.a)||{name:x.a}))} · ${x.s?OD[x.p]+" · "+esc(firstWin(x.s.w)):"Known spot"}</span><span>${esc(first(x.why||""))}</span><span class="mut">${esc(x.bait||"")}</span></div><div class="rka"><a href="https://www.google.com/maps/search/?api=1&query=${x.lat.toFixed(5)},${x.lon.toFixed(5)}" target="_blank" rel="noopener">Google Maps</a><button class="mini cp" type="button" data-c="${esc(FISH[fsel].name.split(" (")[0]+" #"+(i+1)+": "+x.n+" — "+x.lat.toFixed(5)+", "+x.lon.toFixed(5)+" ("+garmin(x)+")")}">Copy</button>${x.s?`<a href="#${x.s.id}" data-go="${x.s.id}">Details</a>`:""}</div></li>`).join("");
  if(typeof L=="undefined")return;
  if(!fmap){fmap=L.map("fmap",{scrollWheelZoom:false});L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery © Esri'}).addTo(fmap);fgrp=L.layerGroup().addTo(fmap)}
  fgrp.clearLayers();L2.slice().reverse().forEach((x,j)=>{const i=L2.length-1-j;L.marker([x.lat,x.lon],{icon:L.divIcon({className:'',html:`<div class="pin" style="background:${x.p!=null?COL[x.p]:"#868e96"}">${i+1}</div>`,iconSize:[24,24],iconAnchor:[12,12]})}).bindPopup(`<b>${i+1}. ${esc(x.n)}</b><br>${esc(first(x.why||""))}<br><span class="coord">${garmin(x)}</span>`).addTo(fgrp)});
  if(L2.length)fmap.fitBounds(L.latLngBounds(L2.map(x=>[x.lat,x.lon])).pad(.15))}
 function gpxRank(f){const L2=rankFor(f);return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Central Florida Fishing Report" xmlns="http://www.topografix.com/GPX/1/1">\n<metadata><name>Top ${xe(FISH[f].name)} spots</name></metadata>\n`+L2.map((x,i)=>`<wpt lat="${x.lat}" lon="${x.lon}"><name>${xe((i+1)+" "+camel(x.n,18))}</name><desc>${xe(x.n+". "+(x.bait||""))}</desc><sym>Fishing Hot Spot Facility</sym></wpt>`).join("\n")+"\n</gpx>\n"}
 $("ftabs").addEventListener("click",e=>{const b=e.target.closest(".ftab");if(!b)return;e.preventDefault();e.stopPropagation();fsel=b.dataset.ff;freshRender()},true);
+function kmlAll(){const pl=FRESHF.map(f=>{const nm=FISH[f].name.split(" (")[0];return `<Folder><name>${xe(nm)}</name>`+rankFor(f).map((x,i)=>`<Placemark><name>${xe(nm+" #"+(i+1)+" "+x.n)}</name><description>${xe(nm+". "+(x.why||"")+" Bait: "+(x.bait||""))}</description><Point><coordinates>${x.lon},${x.lat},0</coordinates></Point></Placemark>`).join("")+"</Folder>"}).join("\n");return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Freshwater hot spots</name>\n${pl}\n</Document></kml>\n`}
+$("fkml").onclick=async()=>{const name="freshwater-hot-spots.kml",file=new File([kmlAll()],name,{type:"application/vnd.google-earth.kml+xml"});try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return}}catch(e){if(e.name=="AbortError")return}const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove()};
 freshRender();
 apply();
 $("permits").innerHTML=PERMITS.map(x=>`<li>${esc(x)}</li>`).join("");
