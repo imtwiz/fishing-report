@@ -156,6 +156,7 @@ footer{padding:20px 0 40px;font-size:12.5px;color:var(--mut)}
 .prof{margin-top:6px;font-size:12px;line-height:1.4;max-height:220px;overflow:auto}.prof summary{cursor:pointer;font-weight:600;color:#1864ab}.prof div{margin:3px 0}
 .wx{margin:0 0 10px}.wxh{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6b7280;margin:0 0 4px}.wxr{display:flex;gap:8px;align-items:baseline;padding:3px 0;font-size:14px;border-bottom:1px solid #f1f3f5}.wxt{flex:0 0 152px;color:#495057;font-variant-numeric:tabular-nums;font-size:13px}.wxi{flex:0 0 20px}
 #plain{white-space:pre-line}
+.ftabs{display:flex;gap:6px;flex-wrap:wrap}.ftab{display:flex;align-items:center;gap:6px;border:1px solid #dee2e6;background:transparent;border-radius:999px;padding:3px 10px 3px 3px;font:inherit;font-size:13px;cursor:pointer;color:inherit}.ftab .ph{width:34px;height:22px;border-radius:999px;overflow:hidden;display:inline-block}.ftab .ph img{width:100%;height:100%;object-fit:cover}.ftab[aria-selected=true]{background:var(--pri);color:#fff;border-color:var(--pri)}.fmap{height:300px;margin:0 16px 10px;border-radius:10px}.rank{list-style:none;margin:0;padding:0 16px}.rank li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #f1f3f5}.rk{flex:0 0 26px;height:26px;border-radius:50%;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:13px}.rkb{flex:1;display:flex;flex-direction:column;gap:1px;font-size:14px}.rkb .mut{font-size:12.5px}.rka{display:flex;flex-direction:column;gap:4px;align-items:flex-end;font-size:13px}
 </style></head><body>
 <header><div class="wrap">
 <div class="eyebrow">Central Florida Fishing Report</div>
@@ -182,6 +183,13 @@ footer{padding:20px 0 40px;font-size:12.5px;color:var(--mut)}
 <label class="toggle"><input type="checkbox" id="allsp"> Include low-odds spots</label></div></div>
 <div class="tl" id="chart"></div>
 <p class="note" id="moon" style="padding:0 16px 14px;margin:0"></p>
+</section>
+<section class="card" id="fresh">
+<div class="hd"><h2>Freshwater hot spots</h2><div class="ftabs" id="ftabs" role="tablist"></div></div>
+<p class="note" style="margin:0 16px 8px">1 is the hottest spot for the next <span class="hrs">72</span> hours. Gray numbers are known spots with no fresh report.</p>
+<div class="fmap" id="fmap"></div>
+<ol class="rank" id="frank"></ol>
+<div style="padding:0 16px 16px"><button class="tbtn" type="button" id="fgpx" data-gpx="rank:bass">Send these to ActiveCaptain</button></div>
 </section>
 
 <div class="sec">By county</div>
@@ -763,6 +771,7 @@ function gpxPriv(pk){const P=PRIV[pk];return `<?xml version="1.0" encoding="UTF-
 const resPick=w=>RS.filter(x=>x.kind!="closed"&&(w=="all"||["wreck","reef","ledge"].includes(x.kind)));
 function gpxRes(w){const L2=resPick(w);return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Central Florida Fishing Report" xmlns="http://www.topografix.com/GPX/1/1">\n<metadata><name>${w=="all"?"Researched spots":"Wrecks and reefs"}</name></metadata>\n`+L2.map(x=>`<wpt lat="${x.lat}" lon="${x.lon}"><name>${xe(camel(x.n,20))}</name><desc>${xe(x.n+(x.depth?". "+x.depth:"")+(x.approx?". Area center":""))}</desc><sym>${["wreck"].includes(x.kind)?"Shipwreck":"Fishing Hot Spot Facility"}</sym></wpt>`).join("\n")+"\n</gpx>\n"}
 async function sendGarmin(k,btn){
+ const kv=k&&k.startsWith("rank:")?k.slice(5):null;if(kv){const name="top-"+kv+"-spots.gpx",file=new File([gpxRank(kv)],name,{type:"application/gpx+xml"});try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return}}catch(e){if(e.name=="AbortError")return}const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();return}
  const pv=k&&k.startsWith("priv:")?k.slice(5):null;const rv=k&&k.startsWith("res:")?k.slice(4):null;const name=(rv?"research-"+rv:pv?"paid-"+pv:k?"fishing-"+k:"fishing-spots-all")+".gpx";
  const file=new File([rv?gpxRes(rv):pv?gpxPriv(pv):gpx(k)],name,{type:"application/gpx+xml"});
  const old=btn.innerHTML;
@@ -852,6 +861,7 @@ function pins(k){const M=maps[k];if(!M)return;M.g.clearLayers();const rs=new Set
 document.querySelectorAll('details.cty').forEach(d=>d.addEventListener('toggle',()=>{if(d.open){initMap(d.dataset.a);setTimeout(()=>maps[d.dataset.a].m.invalidateSize(),50)}}));
 
 function apply(){
+ if(sel&&typeof FRESHF!="undefined"&&FRESHF.includes(sel)&&fsel!=sel){fsel=sel;freshRender()}
  document.querySelectorAll('.sp').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f==sel));
  $("fsel").value=sel||"";$("cty").value=area;
  const ids=new Set(SPOTS.filter(match).map(s=>s.id));
@@ -898,6 +908,25 @@ function wxHTML(H){
  return `<div class="wxh">Weather</div>`+seg.map(s=>{const a=s.h[0].d,b=new Date(+s.h[s.h.length-1].d+3600e3);const ts=s.h.map(x=>x.t),lo=Math.round(Math.min(...ts)),hi=Math.round(Math.max(...ts)),avg=ts.reduce((p,q)=>p+q,0)/ts.length;const rn=Math.max(...s.h.map(x=>x.rain));
   return `<div class="wxr"><span class="wxt">${dn(a)} ${hr(a)}–${dn(b)!=dn(a)?dn(b)+" ":""}${hr(b)}</span><span class="wxi">${s.ic}</span><span>${esc(s.lab)}, ${feel(avg)} ${lo==hi?lo:lo+"–"+hi}°${rn>=30?` <span class="mut">· rain ${rn}%</span>`:""}</span></div>`}).join("")}
 loadWx();
+// ---- freshwater hot spots, ranked per species (1 = hottest)
+const FRESHF=["bass","crappie","bluegill","bowfin"].filter(f=>FISH[f]);
+const km=(a,b)=>{const R=6371,dl=(b.lat-a.lat)*Math.PI/180,dn=(b.lon-a.lon)*Math.PI/180;return 2*R*Math.asin(Math.sqrt(Math.sin(dl/2)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dn/2)**2))};
+function rankFor(f){
+ const sp=SPOTS.filter(s=>s.f.includes(f)&&s.a!="gulf"&&s.a!="atlantic").map(s=>({s,n:s.n,a:s.a,lat:s.lat,lon:s.lon,p:s.p,why:s.why,bait:s.bait,sc:s.p*10+(s.f[0]==f?3:0)+Math.min(3,s.w.length)}));
+ const rs=RS.filter(x=>x.kind=="fresh"&&(x.f||[]).includes(f)&&!/stick marsh|fish attractors/i.test(x.n)&&!sp.some(y=>km(x,y)<2)).map(x=>({n:x.n,a:x.a,lat:x.lat,lon:x.lon,p:null,why:x.why,bait:x.bait,sc:12+((x.f||[])[0]==f?2:0)-(x.approx?1:0)}));
+ return sp.concat(rs).sort((a,b)=>b.sc-a.sc).slice(0,12)}
+let fsel=FRESHF[0],fmap=null,fgrp=null;
+function freshTabs(){$("ftabs").innerHTML=FRESHF.map(f=>`<button type="button" role="tab" class="ftab" aria-selected="${f==fsel}" data-ff="${f}">${pic(f)}<span>${esc(FISH[f].name.split(" (")[0])}</span></button>`).join("")}
+function freshRender(){
+ freshTabs();const L2=rankFor(fsel);$("fgpx").dataset.gpx="rank:"+fsel;
+ $("frank").innerHTML=L2.map((x,i)=>`<li><span class="rk" style="background:${x.p!=null?COL[x.p]:"#868e96"}">${i+1}</span><div class="rkb"><b>${esc(x.n)}</b><span class="mut">${esc(short(AREAS.find(a=>a.k==x.a)||{name:x.a}))} · ${x.s?OD[x.p]+" · "+esc(firstWin(x.s.w)):"Known spot"}</span><span>${esc(first(x.why||""))}</span><span class="mut">${esc(x.bait||"")}</span></div><div class="rka"><button class="mini cp" type="button" data-c="${garmin(x)}">Copy</button>${x.s?`<a href="#${x.s.id}" data-go="${x.s.id}">Details</a>`:""}</div></li>`).join("");
+ if(typeof L=="undefined")return;
+ if(!fmap){fmap=L.map("fmap",{scrollWheelZoom:false});L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery © Esri'}).addTo(fmap);fgrp=L.layerGroup().addTo(fmap)}
+ fgrp.clearLayers();L2.slice().reverse().forEach((x,j)=>{const i=L2.length-1-j;L.marker([x.lat,x.lon],{icon:L.divIcon({className:'',html:`<div class="pin" style="background:${x.p!=null?COL[x.p]:"#868e96"}">${i+1}</div>`,iconSize:[24,24],iconAnchor:[12,12]})}).bindPopup(`<b>${i+1}. ${esc(x.n)}</b><br>${esc(first(x.why||""))}<br><span class="coord">${garmin(x)}</span>`).addTo(fgrp)});
+ if(L2.length)fmap.fitBounds(L.latLngBounds(L2.map(x=>[x.lat,x.lon])).pad(.15))}
+function gpxRank(f){const L2=rankFor(f);return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Central Florida Fishing Report" xmlns="http://www.topografix.com/GPX/1/1">\n<metadata><name>Top ${xe(FISH[f].name)} spots</name></metadata>\n`+L2.map((x,i)=>`<wpt lat="${x.lat}" lon="${x.lon}"><name>${xe((i+1)+" "+camel(x.n,18))}</name><desc>${xe(x.n+". "+(x.bait||""))}</desc><sym>Fishing Hot Spot Facility</sym></wpt>`).join("\n")+"\n</gpx>\n"}
+$("ftabs").addEventListener("click",e=>{const b=e.target.closest(".ftab");if(!b)return;e.preventDefault();e.stopPropagation();fsel=b.dataset.ff;freshRender()},true);
+freshRender();
 apply();
 $("permits").innerHTML=PERMITS.map(x=>`<li>${esc(x)}</li>`).join("");
 $("rules").innerHTML=RULES.map(x=>`<li>${esc(x)}</li>`).join("");
