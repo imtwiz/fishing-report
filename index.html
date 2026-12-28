@@ -298,11 +298,11 @@ const PERMITS=[
 ];
 
 const REPORT={
- updated:"Mon Dec 28, 9:55 AM ET",
+ updated:"Mon Dec 28, 11:30 AM ET",
  forDay:"Monday Dec 28 – Wednesday Dec 30",
  days:["Mon Dec 28","Tue Dec 29","Wed Dec 30"],
  next:"Mon Dec 28, 4 PM ET",
- plain:"Gulf: Tuesday 2 ft. Grouper on ledges; red snapper closed.\nEast coast: Tue nearshore reefs, grouper open to Dec 31. Lagoon reds Tue.\nLakes: Mon cold, crappie. Tue bass midday.",
+ plain:"Osceola: crappie Mon on Gentry and East Toho. Bass Tue midday on Toho grass.\nGulf: Tuesday 2 ft, grouper on ledges; snapper closed.\nEast coast: Tue nearshore reefs; lagoon reds Tue.",
 };
 // Counties shown, in order. offshore areas are their own sections.
 const AREAS=[
@@ -753,7 +753,7 @@ $("plain").textContent=REPORT.plain;
 $("meta").textContent="Updated "+REPORT.updated+" · Next update "+REPORT.next;
 
 // counties A–Z, offshore areas last (Alan, Dec 22)
-{const off=k=>k=="gulf"?1:k=="atlantic"?2:0;AREAS.sort((x,y)=>off(x.k)-off(y.k)||x.name.localeCompare(y.name))}
+{const off=k=>k=="osceola"?-1:k=="gulf"?1:k=="atlantic"?2:0;AREAS.sort((x,y)=>off(x.k)-off(y.k)||x.name.localeCompare(y.name))}
 const by={};AREAS.forEach(a=>{by[a.k]=SPOTS.filter(s=>s.a==a.k).sort((x,y)=>y.p-x.p);by[a.k].forEach((s,i)=>{s.no=i+1;s.id=a.k+"-"+(i+1)})});
 const GULFSIDE=new Set(["gulf","pasco","pinellas"]),CLOSEDIN={redsnapper:GULFSIDE,amberjack:GULFSIDE}; // closed on that coast right now
 const best={},cnt={};SPOTS.forEach(s=>s.f.forEach(f=>{if(FISH[f].open===false||(CLOSEDIN[f]&&CLOSEDIN[f].has(s.a)))return;best[f]=Math.max(best[f]||0,s.p);if(s.p>=2)cnt[f]=(cnt[f]||0)+1}));
