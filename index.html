@@ -298,11 +298,11 @@ const PERMITS=[
 ];
 
 const REPORT={
- updated:"Tue Dec 29, 3:55 PM ET",
+ updated:"Tue Dec 29, 9:45 PM ET",
  forDay:"Wednesday Dec 30 – Friday Jan 1",
  days:["Wed Dec 30","Thu Dec 31","Fri Jan 1"],
- next:"Tue Dec 29, 10 PM ET",
- plain:"Osceola: cold front Wed, slow. Crappie Thu–Fri mornings on Gentry, East Toho.\nGulf: Fri Jan 1 flat calm, red snapper opens. Deep ledges.\nEast coast: grouper closes Jan 1. Lagoon trout reopens Fri.",
+ next:"Wed Dec 30, 4 AM ET",
+ plain:"Osceola: Wed slow. Toho bass on big shiners Thu–Fri; crappie mornings on Gentry.\nGulf: Fri Jan 1 flat calm, red snapper opens. Deep ledges.\nEast coast: grouper closes Jan 1. Lagoon trout reopens Fri.",
 };
 // Counties shown, in order. offshore areas are their own sections.
 const AREAS=[
@@ -333,7 +333,7 @@ const SPOTS=[
 {a:"pasco",n:"Gulf Harbors channels",lat:28.235,lon:-82.765,f:["trout","redfish","sheepshead"],p:3,d:"6–10 ft channels",w:[[11,17],[36,42],[60.8,66.8]],bait:"Small pinfish or paddle tails",why:"Sheltered channels on a windy pre-front day."},
 {a:"pasco",n:"Durney Key channels",lat:28.222,lon:-82.785,f:["trout","blackdrum"],p:2,d:"4–8 ft",w:[[11,17],[36,42],[60.8,66.8]],bait:"Shrimp on a jig head",why:"Channel edges on the morning incoming."},
 {a:"pasco",n:"Pithlachascotee River (Port Richey)",lat:28.26854,lon:-82.72221,f:["trout","redfish","sheepshead","snook","mullet"],p:3,d:"4–8 ft river bends",w:[[11,17],[36,42],[60.8,66.8]],bait:"Whole shrimp drifted in current, light weight",why:"Sheepshead on current edges; sheltered pre-front."},
-{a:"pasco",n:"Hudson rocks & flats",lat:28.36,lon:-82.72,f:["redfish","trout","sheepshead"],p:2,d:"2–6 ft over rock",w:[[11,17],[36,42],[60.8,66.8]],bait:"Shrimp; cut pinfish for reds",why:"Morning incoming Thu; Sat as wind eases."},
+{a:"pasco",n:"Hudson rocks & flats",lat:28.36,lon:-82.72,f:["redfish","trout","sheepshead"],p:2,d:"2–6 ft over rock",w:[[11,17],[36,42],[60.8,66.8]],bait:"Shrimp; cut pinfish for reds",why:"Reds on very low tide lately."},
 {a:"pasco",n:"Anclote crabbing & stone crab line",lat:28.18,lon:-82.82,f:["bluecrab","stonecrab","tripletail"],p:0,d:"3–10 ft",w:[],bait:"Chicken necks, mullet heads",why:"Too rough Wed–Fri."},
 {a:"pasco",n:"Shrimping off the Anclote bridges at night",lat:28.16771,lon:-82.77729,f:["shrimp"],p:0,d:"Surface, under lights",w:[],bait:"Dip net and light",why:"Full moon. Skip."},
 // ---- Gulf offshore
@@ -375,18 +375,18 @@ const SPOTS=[
 {a:"indianriver",n:"Shrimping & crabbing off inlet & lagoon docks",lat:27.86,lon:-80.447,f:["shrimp","bluecrab"],p:0,d:"Surface, under lights",w:[],bait:"Dip net and light; chicken necks for crabs",why:"Full moon. Skip."},
 // ---- Atlantic offshore
 {a:"atlantic",n:"Off Ponce Inlet, 120–160 ft (25–30 miles out)",lat:29.0,lon:-80.5,f:["redsnapper","vermilion","trigger","blackseabass"],p:0,d:"120–160 ft",w:[],bait:"Sardine or squid; single hook for snapper",why:"4–6 ft. Snapper, grouper close Jan 1."},
-{a:"atlantic",n:"Nearshore reefs 60–90 ft (8–15 miles out)",lat:27.95,lon:-80.25,f:["kingfish","cobia","redsnapper","permit","blackseabass"],p:1,d:"60–90 ft",w:[[32,38]],bait:"Live pogies for kings; jigs for cobia",why:"4–5 ft. Grouper last day Thu."},
+{a:"atlantic",n:"Nearshore reefs 60–90 ft (8–15 miles out)",lat:27.95,lon:-80.25,f:["kingfish","cobia","redsnapper","permit","blackseabass"],p:1,d:"60–90 ft",w:[[32,38]],bait:"Live pogies for kings; jigs for cobia",why:"Canaveral keepers lately. Grouper ends Thu."},
 {a:"atlantic",n:"Ledges 110–130 ft (20–25 miles out)",lat:28.15,lon:-80.15,f:["redsnapper","redgrouper","trigger","vermilion","blackseabass","blackgrouper"],p:0,d:"110–130 ft",w:[],bait:"Sardine or squid; one hook for snapper",why:"4–6 ft. Snapper, grouper close Jan 1."},
 {a:"atlantic",n:"Gulf Stream west wall (about 28 miles off Sebastian)",lat:27.9,lon:-79.95,f:["sailfish","wahoo","blackfin","mahi"],p:0,d:"130–400 ft",w:[],bait:"Kite pilchards for sails; fast lures for wahoo",why:"Too rough through Friday."},
 // ---- Volusia
-{a:"volusia",n:"Mosquito Lagoon flats (Oak Hill)",lat:28.86,lon:-80.83,f:["redfish","blackdrum","mullet"],p:1,d:"1–3 ft",w:[[58,63]],bait:"Shrimp-style soft plastic; cut mullet for schools",why:"Fri calmer. Post-front, fish sunny afternoon."},
+{a:"volusia",n:"Mosquito Lagoon flats (Oak Hill)",lat:28.86,lon:-80.83,f:["redfish","blackdrum","mullet"],p:2,d:"1–3 ft",w:[[36,40],[58,63]],bait:"Shrimp-style soft plastic; cut mullet for schools",why:"Clear water: sight-cast reds, Thu–Fri."},
 {a:"volusia",n:"New Smyrna docks & mangroves (North Causeway area)",lat:29.02988,lon:-80.91954,f:["sheepshead","mangrove","blackdrum","snook","mullet"],p:3,d:"4–10 ft at docks and bridge pilings",w:[[19.5,24],[32,37.5],[56.9,62.7]],bait:"Fiddlers or shrimp",why:"Docks out of the wind, pre-front feed."},
 {a:"volusia",n:"Ponce Inlet jetties (Lighthouse Point Park)",lat:29.08,lon:-80.92,f:["sheepshead","blackdrum","redfish","snook","bluefish","mullet"],p:1,d:"8–20 ft off the rocks",w:[[19.5,24],[32,37.5],[56.9,62.7]],bait:"Fiddlers and shrimp; cut mullet for big reds",why:"Inside the jetty only. Rough."},
 {a:"volusia",n:"Dunlawton bridge, Port Orange",lat:29.145,lon:-80.985,f:["sheepshead","blackdrum"],p:2,d:"8–12 ft at the pilings",w:[[19.5,24],[32,37.5],[56.9,62.7]],bait:"Fiddlers or shrimp",why:"Pilings, pre-front."},
 {a:"volusia",n:"Lake George, Willow Cove (east shore)",lat:29.31,lon:-81.56,f:["crappie","bass"],p:2,d:"6–10 ft",w:[[7,10],[31,34],[55,58]],bait:"Minnows or jigs for specks; shiners for bass",why:"Specks early; bass before the front."},
 {a:"volusia",n:"Lake Monroe (St. Johns)",lat:28.83,lon:-81.30,f:["crappie","bass"],p:2,d:"6–9 ft",w:[[7,10],[31,34],[55,58]],bait:"Minnows drifted slow",why:"Specks in open water."},
 // ---- Osceola
-{a:"osceola",n:"Lake Toho west shore grass lines",lat:28.24154,lon:-81.41621,f:["bass"],p:3,d:"5–8 ft, outside grass edge",w:[[11,15],[35,39],[59,63]],bait:"Wild shiners on the outside grass edge",why:"Bass shallow before the front."},
+{a:"osceola",n:"Lake Toho west shore grass lines",lat:28.24154,lon:-81.41621,f:["bass"],p:3,d:"5–8 ft, outside grass edge",w:[[12,15],[35,39],[59,63]],bait:"Wild shiners on the outside grass edge",why:"Guides: 20–30 bass a trip on shiners."},
 {a:"osceola",n:"East Lake Toho open water",lat:28.27,lon:-81.27,f:["crappie"],p:3,d:"7–10 ft",w:[[7,10],[31,34],[55,58]],bait:"Minnows or jigs, spider-rigged",why:"Specks early. Wind makes drifting easy."},
 {a:"osceola",n:"Toho south end, Southport & S-61 canal",lat:28.12438,lon:-81.40871,f:["bass","crappie"],p:2,d:"6–10 ft",w:[[11,15],[35,39],[59,63]],bait:"Shiners near current; minnows for specks",why:"Current concentrates fish."},
 {a:"osceola",n:"Shingle Creek mouth",lat:28.28663,lon:-81.42746,f:["bass","bowfin"],p:2,d:"3–6 ft",w:[[11,15],[35,39],[59,63]],bait:"Weightless Senko or small swimbait",why:"Warm creek water."},
